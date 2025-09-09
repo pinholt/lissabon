@@ -1,0 +1,201 @@
+<script type="text/javascript">
+        var gk_isXlsx = false;
+        var gk_xlsxFileLookup = {};
+        var gk_fileData = {};
+        function filledCell(cell) {
+          return cell !== '' && cell != null;
+        }
+        function loadFileData(filename) {
+        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
+            try {
+                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
+                var firstSheetName = workbook.SheetNames[0];
+                var worksheet = workbook.Sheets[firstSheetName];
+
+                // Convert sheet to JSON to filter blank rows
+                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
+                // Filter out blank rows (rows where all cells are empty, null, or undefined)
+                var filteredData = jsonData.filter(row => row.some(filledCell));
+
+                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
+                var headerRowIndex = filteredData.findIndex((row, index) =>
+                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
+                );
+                // Fallback
+                if (headerRowIndex === -1 || headerRowIndex > 25) {
+                  headerRowIndex = 0;
+                }
+
+                // Convert filtered JSON back to CSV
+                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
+                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
+                return csv;
+            } catch (e) {
+                console.error(e);
+                return "";
+            }
+        }
+        return gk_fileData[filename] || "";
+        }
+        </script><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lissabon Rejseplan 2025</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f4;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        .day-nav {
+            margin-bottom: 20px;
+        }
+        .day-nav button {
+            padding: 10px 20px;
+            margin: 0 5px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        .day-nav button:hover {
+            background-color: #45a049;
+        }
+        .day-content {
+            display: none;
+        }
+        .day-content.active {
+            display: block;
+        }
+        h2 {
+            color: #333;
+        }
+        p {
+            line-height: 1.6;
+            color: #666;
+        }
+        .image-placeholder {
+            width: 100%;
+            height: 200px;
+            background-color: #ddd;
+            margin: 10px 0;
+            text-align: center;
+            line-height: 200px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Lissabon Rejseplan (10-16 oktober 2025)</h1>
+        <div class="day-nav">
+            <button onclick="showDay(1)">Dag 1</button>
+            <button onclick="showDay(2)">Dag 2</button>
+            <button onclick="showDay(3)">Dag 3</button>
+            <button onclick="showDay(4)">Dag 4</button>
+            <button onclick="showDay(5)">Dag 5</button>
+            <button onclick="showDay(6)">Dag 6</button>
+            <button onclick="showDay(7)">Dag 7</button>
+        </div>
+        <div id="day1" class="day-content active">
+            <h2>Dag 1 (10. okt.): Ankomst og Romantisk Start i Baixa/Chiado</h2>
+            <p><strong>Plan:</strong> Ankom til Lissabon Lufthavn (LIS), check ind på dit hotel i Chiado eller Baixa, og udforsk Baixa’s brede gader og Praça do Comércio ved Tejo-floden – solnedgangen er perfekt i oktober. Spis middag på By the Wine (Chiado, vin og tapas, ca. 25€/person). Gå en aftentur i Chiado’s elegante gader.</p>
+            <p><strong>Faglig vinkel:</strong> 
+                - Hende (historie): Baixa blev genopbygget efter 1755-jordskælvet – et eksempel på oplysningstidens byplanlægning.
+                - Dig (fysik): Tænk på jordskælvets seismiske bølger (Richter-skala).</p>
+            <p><strong>Oktober-charme:</strong> Blødt efterårslys gør floden magisk.</p>
+            <p><strong>Billede-ide:</strong> I to foran Praça do Comércio’s gule facade med Tejo-floden i baggrunden, fanget i gyldent solnedgangslys.</p>
+            <p><strong>Tip:</strong> Hold dagen let pga. rejse. Book middag på forhånd.</p>
+            <div class="image-placeholder">Billede: Romantisk par ved Praça do Comércio</div>
+        </div>
+        <div id="day2" class="day-content">
+            <h2>Dag 2 (11. okt.): Alfama og Fado</h2>
+            <p><strong>Plan:</strong> Morgen ved Castelo de São Jorge (10€, panoramaudsigt). Vandre i Alfama’s snoede gader med azulejos-fliser. Frokost på Tasca Zé dos Cornos (lokalt, ca. 15€). Aften: Romantisk fado-show på Clube de Fado (book bord, ca. 40€ med middag).</p>
+            <p><strong>Faglig vinkel:</strong> 
+                - Hende (dansk/historie): Fado’s tekster afspejler saudade (længsel), som i litterær analyse. Alfama har mauriske rødder.
+                - Dig (fysik): Akustikken i fado-lokaler er perfekt til at tænke på lydbølger.</p>
+            <p><strong>Oktober-charme:</strong> Alfama er stille og romantisk i oktober – færre turister.</p>
+            <p><strong>Billede-ide:</strong> I to på en smal Alfama-gade med farverige huse og en gul sporvogn i baggrunden.</p>
+            <p><strong>Tip:</strong> Tag sporvogn 28 tidligt for at undgå trængsel.</p>
+            <div class="image-placeholder">Billede: Par i Alfama med sporvogn</div>
+        </div>
+        <div id="day3" class="day-content">
+            <h2>Dag 3 (12. okt.): Belém og Opdagelsestiden</h2>
+            <p><strong>Plan:</strong> Tag sporvogn 15 til Belém (3€). Besøg Jerónimos Kloster (UNESCO, 10€) og Belém Tårnet (6€). Smag pastéis de nata på Pastéis de Belém (ca. 1,20€/stk). Gå langs floden. Aften: Time Out Market (afslappet middag, 15-25€).</p>
+            <p><strong>Faglig vinkel:</strong> 
+                - Hende (historie): Klosteret og tårnet er knyttet til Vasco da Gama og opdagelsestiden.
+                - Dig (matematik): Søfartens navigation brugte trigonometri og stjernepositioner.</p>
+            <p><strong>Oktober-charme:</strong> Solnedgange i Belém er ekstra smukke i oktoberlys.</p>
+            <p><strong>Billede-ide:</strong> I to med pastéis de nata foran Belém Tårnet, med floden og efterårslys i baggrunden.</p>
+            <p><strong>Tip:</strong> Gratis adgang til klosteret første søndag (12. okt.) – kom tidligt!</p>
+            <div class="image-placeholder">Billede: Par med pastéis de nata ved Belém Tårnet</div>
+        </div>
+        <div id="day4" class="day-content">
+            <h2>Dag 4 (13. okt.): Sintra Dagstur</h2>
+            <p><strong>Plan:</strong> Tog fra Rossio (30 min, 2,30€) til Sintra. Besøg Pena Palace (14€, farverigt slot) og Quinta da Regaleira (10€, mystiske haver). Frokost på Café Paris (ca. 20€). Tilbage i Lissabon: Romantisk middag på Alma (Michelin, book tidligt, ca. 50€/person).</p>
+            <p><strong>Faglig vinkel:</strong> 
+                - Hende (historie): Sintra’s slotte er romantikkens højborg, fyldt med symbolik.
+                - Dig (matematik): Haverne har geometriske mønstre og fysik i vandkanaler.</p>
+            <p><strong>Oktober-charme:</strong> Efterårsfarver gør Pena Palace endnu mere eventyrligt.</p>
+            <p><strong>Billede-ide:</strong> I to foran Pena Palace’s røde og gule tårne, omgivet af efterårsblade.</p>
+            <p><strong>Tip:</strong> Køb billetter til paladset online for at spare tid.</p>
+            <div class="image-placeholder">Billede: Par foran Pena Palace</div>
+        </div>
+        <div id="day5" class="day-content">
+            <h2>Dag 5 (14. okt.): Moderne Lissabon og LX Factory</h2>
+            <p><strong>Plan:</strong> Besøg LX Factory i Alcântara – street art, caféer, startups. Brunch på Landeau Chocolate (chokoladekage, ca. 5€). Eftermiddag: Udsigt fra Miradouro da Senhora do Monte. Aften: Cocktails på Park Bar (rooftop i Bairro Alto, ca. 10€/drink).</p>
+            <p><strong>Faglig vinkel:</strong> 
+                - Hende (dansk): Gadekunst i LX Factory har litterære referencer.
+                - Dig (fysik): Området er et AI-startup-hub – tænk på databehandling.</p>
+            <p><strong>Oktober-charme:</strong> Udendørs caféer er perfekte i det milde vejr.</p>
+            <p><strong>Billede-ide:</strong> I to med kaffe på LX Factory’s gårdsplads, med farverig gadekunst i baggrunden.</p>
+            <p><strong>Tip:</strong> Tag en Uber til LX Factory for nemhed.</p>
+            <div class="image-placeholder">Billede: Par med kaffe ved LX Factory</div>
+        </div>
+        <div id="day6" class="day-content">
+            <h2>Dag 6 (15. okt.): Cascais og Kysten</h2>
+            <p><strong>Plan:</strong> Tog til Cascais (30 min, 2,25€). Besøg Boca do Inferno (klippeformation) og gå langs stranden. Frokost på Mar do Inferno (frisk fisk, ca. 20€). Tilbage i Lissabon: Fado og middag på Sr. Vinho (ca. 40€).</p>
+            <p><strong>Faglig vinkel:</strong> 
+                - Hende (historie): Cascais var aristokratiets feriested i 1800-tallet.
+                - Dig (fysik): Boca do Inferno viser bølgefysik og erosion.</p>
+            <p><strong>Oktober-charme:</strong> Kysten er rolig og romantisk uden sommervarmen.</p>
+            <p><strong>Billede-ide:</strong> I to ved Boca do Inferno, med bølger, der slår mod klipperne i efterårslys.</p>
+            <p><strong>Tip:</strong> Tag en sweater til kysten – det kan blæse.</p>
+            <div class="image-placeholder">Billede: Par ved Boca do Inferno</div>
+        </div>
+        <div id="day7" class="day-content">
+            <h2>Dag 7 (16. okt.): Fri Dag og Afslapning</h2>
+            <p><strong>Plan:</strong> Morgen i Parque Eduardo VII eller shop i Príncipe Real (bøger, azulejos). Besøg Museu Nacional do Azulejo (5€, flisekunst). Eftermiddag: Romantisk bådtur på Tejo (20€, book via GetYourGuide). Aften: Fine dining på 100 Maneiras (ca. 60€/person).</p>
+            <p><strong>Faglig vinkel:</strong> 
+                - Hende (dansk/historie): Azulejos fortæller Portugals historie gennem kunst.
+                - Dig (matematik): Flisernes mønstre er tessellationer – geometrisk skønhed.</p>
+            <p><strong>Oktober-charme:</strong> Parkens efterårsfarver er perfekte til afslapning.</p>
+            <p><strong>Billede-ide:</strong> I to på båden med Lissabon’s skyline og Ponte 25 de Abril i baggrunden.</p>
+            <p><strong>Tip:</strong> Book bådtur og middag i god tid.</p>
+            <div class="image-placeholder">Billede: Par på båd med Lissabon skyline</div>
+        </div>
+    </div>
+
+    <script>
+        function showDay(day) {
+            const days = document.querySelectorAll('.day-content');
+            days.forEach(d => d.classList.remove('active'));
+            document.getElementById(`day${day}`).classList.add('active');
+        }
+        // Show Day 1 by default
+        window.onload = () => showDay(1);
+    </script>
+</body>
+</html>
